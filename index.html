@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Детский сад «Виктория» — образец первого экрана с параллаксом</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#8fc4ee">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/Comfortaa-cyr.woff2" crossorigin>
+<style>
+@font-face{font-family:'Comfortaa';font-weight:300 700;font-display:swap;src:url(assets/fonts/Comfortaa-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Comfortaa';font-weight:300 700;font-display:swap;src:url(assets/fonts/Comfortaa-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Nunito';font-weight:200 1000;font-display:swap;src:url(assets/fonts/Nunito-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Nunito';font-weight:200 1000;font-display:swap;src:url(assets/fonts/Nunito-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg:#fbf7ff;--fg:#33224f;--muted:#76658f;--accent:#8a5cf6;--soft:#efe6ff;--fh:'Comfortaa',system-ui,sans-serif;--fb:'Nunito',system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--fb);font-size:17px;line-height:1.55;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+
+.scroller{position:relative;height:240vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#8fc4ee;isolation:isolate}
+.ly{position:absolute;inset:-6% -5%;will-change:transform;pointer-events:none}
+.ly img{display:block;width:100%;height:100%;object-fit:cover}
+#lBack img{object-position:50% 30%}
+#lMid{z-index:3} #lMid img{object-position:var(--mid-x,46%) 100%}
+#lNear{inset:auto;right:-5%;bottom:-8%;width:min(36vw,620px);height:auto;transform-origin:100% 100%;z-index:5}
+#lNear img{height:auto;object-fit:contain}
+#lBal{inset:auto;left:3%;bottom:30%;width:min(15vw,260px);height:auto;transform-origin:0 100%;z-index:4}
+#lBal img{height:auto;object-fit:contain}
+@media (max-aspect-ratio:3/4){
+  #lNear{width:58vw;right:-10%;bottom:-3%}
+  #lBal{width:30vw;left:-6%;bottom:38%}
+}
+
+.hero{position:absolute;left:0;right:0;top:0;z-index:2;text-align:center;padding:0 20px;will-change:transform,opacity}
+.hero .eb{font-weight:800;font-size:clamp(12px,1.1vw,15px);letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 1px 10px rgba(51,34,79,.5)}
+.hero h1{font-family:var(--fh);font-weight:700;font-size:clamp(2rem,6.2vw,5.4rem);line-height:1.08;letter-spacing:-.01em;color:#fff;margin:.35em auto .3em;max-width:16ch;text-shadow:0 3px 18px rgba(51,34,79,.45)}
+.nw{white-space:nowrap}
+.hero .lead{max-width:44ch;margin:0 auto;font-size:clamp(16px,1.35vw,20px);font-weight:700;color:#fff;text-shadow:0 2px 12px rgba(51,34,79,.55)}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;border:2px solid var(--accent);white-space:nowrap;box-shadow:0 8px 22px -10px rgba(51,34,79,.6)}
+.btn.ghost{background:rgba(255,255,255,.22);border-color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(251,247,255,0) 0%,rgba(251,247,255,.5) 60%,var(--bg) 100%);opacity:0;z-index:6;pointer-events:none}
+
+.hdr{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) clamp(14px,3vw,40px) 12px;pointer-events:none}
+.hdr>*{pointer-events:auto}
+.logo{display:flex;flex-direction:column;line-height:1;padding:9px 18px 9px 16px;border-radius:999px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.logo b{font-family:var(--fh);font-size:1.3rem;font-weight:700}
+.logo b i{font-style:normal;color:var(--accent)}
+.logo small{font-size:.68rem;color:var(--muted);margin-top:4px;font-weight:700}
+.hdr .btn{padding:11px 20px;font-size:15px}
+@media (max-width:640px){.hdr .btn{padding:10px 14px;font-size:13px}.logo{padding:8px 14px}.logo b{font-size:1.15rem}}
+
+.hint{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;padding:6px 14px;border-radius:999px;background:rgba(51,34,79,.55);color:#fff;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;transition:opacity .4s}
+
+.ready .stage{opacity:1}
+.stage{opacity:0;transition:opacity .6s}
+.ready #lBack img{animation:inBack 2s var(--ease) both}
+.ready #lMid img{animation:inMid 1.6s var(--ease) .1s both}
+.ready #lNear img{animation:inNear 1.8s var(--ease) .2s both}
+.ready #lBal img{animation:inBal 2s var(--ease) .3s both}
+.ready .hero>*{animation:inUp 1.2s var(--ease) both}
+.ready .hero h1{animation-delay:.15s}.ready .hero .lead{animation-delay:.3s}.ready .hero .btns{animation-delay:.45s}
+@keyframes inBack{from{transform:scale(1.12)}to{transform:none}}
+@keyframes inMid{from{transform:translateY(8%)}to{transform:none}}
+@keyframes inNear{from{transform:translate(16%,18%)}to{transform:none}}
+@keyframes inBal{from{transform:translate(-10%,30%)}to{transform:none}}
+@keyframes inUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+
+.after{position:relative;z-index:1;background:var(--bg);padding:clamp(40px,7vw,90px) clamp(20px,6vw,80px) 48px}
+.after h2{font-family:var(--fh);font-weight:700;font-size:clamp(1.6rem,3.4vw,2.6rem);line-height:1.15;max-width:22ch}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.card{background:#fff;border-radius:28px;padding:24px;box-shadow:0 10px 30px -18px rgba(51,34,79,.45)}
+.card h3{font-family:var(--fh);font-size:1.1rem;margin-bottom:8px}
+.card p{color:var(--muted)}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+.note{margin-top:clamp(40px,6vw,70px);padding-top:20px;border-top:1px solid rgba(51,34,79,.14);font-size:13px;color:var(--muted);max-width:95ch}
+.note a{text-decoration:underline;text-underline-offset:3px}
+.note p+p{margin-top:8px}
+@media (prefers-reduced-motion:reduce){.ready .ly img,.ready .hero>*{animation:none}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <a class="logo" href="#"><b>Виктори<i>я</i></b><small>Частный детский сад</small></a>
+  <a class="btn" href="tel:+79624312482">+7 (962) 431-24-82</a>
+</header>
+
+<div class="scroller" id="scroller">
+  <div class="stage" id="stage" aria-label="Детский сад «Виктория»">
+    <div class="ly" id="lBack"><picture><source type="image/webp" srcset="assets/back-1600.webp 1600w, assets/back-2560.webp 2560w" sizes="110vw"><img src="assets/back-1600.webp" alt=""></picture></div>
+    <div class="hero" id="hero">
+      <div class="eb">Михайловск · Пн–Пт 7:00–19:00</div>
+      <h1>Частный детский сад <span class="nw">«Виктория»</span></h1>
+      <p class="lead">Для детей от 1,5 лет. Работает с 2017 года, пятиразовое питание и небольшие группы.</p>
+      <div class="btns"><a class="btn" href="tel:+79624312482">Записаться на экскурсию</a><a class="btn ghost" href="tel:+79187673746">+7 (918) 767-37-46</a></div>
+    </div>
+    <div class="ly" id="lMid"><picture><source type="image/webp" srcset="assets/mid-1600.webp 1600w, assets/mid-2560.webp 2560w" sizes="110vw"><img src="assets/mid-1600.webp" alt=""></picture></div>
+    <div class="ly" id="lBal"><img src="assets/balloons-800.webp" alt=""></div>
+    <div class="ly" id="lNear"><img src="assets/bear-1000.webp" srcset="assets/bear-1000.webp 1000w, assets/bear-1600.webp 1600w" sizes="(max-aspect-ratio: 3/4) 58vw, 36vw" alt=""></div>
+    <div class="dim" id="dim"></div>
+    <div class="hint" id="hint">Листайте</div>
+  </div>
+</div>
+
+<section class="after">
+  <h2>Почему родители выбирают «Виктория»</h2>
+  <div class="grid">
+    <div class="card"><h3>Приём с 1,5 лет</h3><p>Достаточно, чтобы ребёнок умел ходить. Остальному детей научат в саду.</p></div>
+    <div class="card"><h3>Маленькие группы</h3><p>В каждой группе от 10 до 15 детей, поэтому есть индивидуальный подход.</p></div>
+    <div class="card"><h3>Пятиразовое питание</h3><p>Меню составлено с соблюдением СанПиН. Готовят и специальное питание для детей с аллергией.</p></div>
+  </div>
+  <div class="note">
+    <p>Образец первого экрана с трёхслойным параллаксом, не рабочий сайт. Рабочий макет сада: <a href="https://kristall2002-art.github.io/dsad-viktoriya/">kristall2002-art.github.io/dsad-viktoriya</a>.</p>
+    <p>Фото с Wikimedia Commons: небо — Dmitry Makeev, <a href="https://commons.wikimedia.org/wiki/File:Clouds_and_blue_sky_in_Russia._IMG_012.jpg" target="_blank" rel="noopener">CC BY-SA 4.0</a>; площадка — Michael Rivera, <a href="https://commons.wikimedia.org/wiki/File:Lakeside_Park_colorful_slides.JPG" target="_blank" rel="noopener">CC BY-SA 4.0</a>, небо вырезано; мишка — Dan Bollinger, <a href="https://commons.wikimedia.org/wiki/File:Teddy_Bear_-_13.jpg" target="_blank" rel="noopener">CC BY-SA 4.0</a>, фон вырезан; воздушные шары — Andreas Weiland (Unsplash), <a href="https://commons.wikimedia.org/wiki/File:Balloons_on_a_string_(Unsplash).jpg" target="_blank" rel="noopener">CC0</a>, фон вырезан. Шрифты Comfortaa и Nunito — SIL OFL.</p>
+  </div>
+</section>
+
+<script>
+(()=>{
+  const $=s=>document.querySelector(s);
+  const stage=$('#stage'),scroller=$('#scroller'),back=$('#lBack'),mid=$('#lMid'),near=$('#lNear'),bal=$('#lBal'),hero=$('#hero'),dim=$('#dim'),hint=$('#hint');
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches, FINE=matchMedia('(pointer: fine)').matches;
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  let vw=0,vh=0;
+  function layout(){
+    vw=stage.clientWidth; vh=stage.clientHeight;
+    hero.style.top=Math.max(vh*0.13,64+vh*0.04)+'px';
+  }
+  let mx=0,my=0,tx=0,ty=0;
+  if(!RM){
+    if(FINE) addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2;},{passive:true});
+    else addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tx=clamp(e.gamma/25,-1,1);ty=clamp(((e.beta||0)-45)/25,-1,1);},{passive:true});
+  }
+  function frame(){
+    const r=scroller.getBoundingClientRect(), total=Math.max(1,r.height-vh);
+    const p=RM?0:clamp(-r.top/total,0,1);
+    mx+=(tx-mx)*.06; my+=(ty-my)*.06;
+    const e=ease(clamp(p/0.85,0,1));
+    back.style.transform=`translate3d(${mx*-8}px,${-e*vh*0.05+my*-5}px,0) scale(${1+e*0.05})`;
+    mid.style.transformOrigin='50% 100%';
+    mid.style.transform=`translate3d(${mx*-20}px,${-e*vh*0.04+my*-6}px,0) scale(${1+e*0.2})`;
+    near.style.transform=`translate3d(${mx*-42+e*vw*0.12}px,${e*vh*0.12+my*-18}px,0) scale(${1+e*0.4})`;
+    bal.style.transform=`translate3d(${mx*-30-e*vw*0.05}px,${-e*vh*0.45+my*-14}px,0) scale(${1+e*0.25})`;
+    hero.style.transform=`translate3d(${mx*-10}px,${-e*vh*0.25}px,0)`;
+    hero.style.opacity=(1-clamp(p/0.5,0,1)).toFixed(3);
+    dim.style.opacity=ease(clamp((p-0.55)/0.45,0,1)).toFixed(3);
+    hint.style.opacity=p>0.03?0:1;
+    requestAnimationFrame(frame);
+  }
+  const imgs=[...document.querySelectorAll('.stage img')];
+  let shown=false;
+  const show=()=>{if(shown)return;shown=true;layout();document.documentElement.classList.add('ready');requestAnimationFrame(frame);};
+  Promise.all(imgs.map(im=>im.complete&&im.naturalWidth?1:new Promise(res=>{im.addEventListener('load',res,{once:true});im.addEventListener('error',res,{once:true});})))
+    .then(()=>document.fonts?document.fonts.ready:1).then(show);
+  setTimeout(show,4000);
+  addEventListener('resize',layout);
+})();
+</script>
+</body>
+</html>
