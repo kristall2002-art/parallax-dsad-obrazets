@@ -152,6 +152,29 @@ a{color:inherit;text-decoration:none}
     hint.style.opacity=p>0.03?0:1;
     requestAnimationFrame(frame);
   }
+  // компьютер: один жест вниз/вверх докручивает страницу до конца/начала первого экрана
+  if(FINE && !RM){
+    let busy=false, lockUntil=0;
+    const ease3=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    function go(to){
+      busy=true; const from=scrollY, t0=performance.now(), D=900;
+      (function step(now){
+        const t=clamp((now-t0)/D,0,1); scrollTo(0,from+(to-from)*ease3(t));
+        if(t<1) requestAnimationFrame(step); else {busy=false; lockUntil=performance.now()+250;}
+      })(t0);
+    }
+    function handle(dir,ev){
+      if(busy||performance.now()<lockUntil){ev.preventDefault();return;}
+      if(dir>0 && scrollY<vh-2){ev.preventDefault();go(vh);}
+      else if(dir<0 && scrollY>0 && scrollY<=vh+2){ev.preventDefault();go(0);}
+    }
+    addEventListener('wheel',e=>{ if(e.ctrlKey||Math.abs(e.deltaY)<Math.abs(e.deltaX)||!e.deltaY) return; handle(e.deltaY>0?1:-1,e); },{passive:false});
+    addEventListener('keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if(e.key==='ArrowDown'||e.key==='PageDown'||(e.key===' '&&!e.shiftKey)) handle(1,e);
+      else if(e.key==='ArrowUp'||e.key==='PageUp'||(e.key===' '&&e.shiftKey)) handle(-1,e);
+    });
+  }
   const imgs=[...document.querySelectorAll('.stage img')];
   let shown=false;
   const show=()=>{if(shown)return;shown=true;layout();document.documentElement.classList.add('ready');requestAnimationFrame(frame);};
